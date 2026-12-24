@@ -9,7 +9,7 @@ on:
       version:
         description: "Product version (without leading v)"
         required: true
-        default: "0.10.1"
+        default: "0.10.6"
         type: string
 
 permissions:
@@ -206,6 +206,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "bel-monitor --help failed" }
           & (Join-Path $Bin 'test-arg-parser.exe')
           if ($LASTEXITCODE -ne 0) { throw "test-arg-parser failed" }
+
+      - name: Ensure release notes file
+        shell: pwsh
+        run: |
+          $Version = $env:BETELGEUSE_VERSION
+          $Notes = "RELEASE_NOTES-$Version.md"
+          if (-not (Test-Path $Notes -PathType Leaf)) {
+            # package_windows.ps1 always copies RELEASE_NOTES-$Version.md; the tag tree may not have it
+            Set-Content $Notes "Betelgeuse v$Version Windows Blackwell (SM120 / RTX 5070) CUDA 13.5 GGUF package.`n" -Encoding utf8
+          }
 
       - name: Package archive
         shell: pwsh
