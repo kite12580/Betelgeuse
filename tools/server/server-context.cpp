@@ -4366,9 +4366,13 @@ public:
         try {
             auto & prompt = task.cli_prompt;
             if (mctx != nullptr) {
+#ifdef BEL_GLIMMER
                 if (mmproj_dynamic && glimmer) glimmer->mmproj_phase_begin(GLIMMER_MMPROJ_PREPROCESSING, 0, 0, 0, 0);
+#endif
                 task.tokens = process_mtmd_prompt(mctx, prompt, task.cli_files, init_opt);
+#ifdef BEL_GLIMMER
                 if (mmproj_dynamic && glimmer) glimmer->mmproj_phase_end();
+#endif
             } else {
                 task.tokens = std::move(tokenize_input_prompts(vocab, mctx, prompt, true, true, init_opt)[0]);
             }
@@ -7945,14 +7949,22 @@ std::unique_ptr<server_res_generator> server_routes::handle_completions_impl(
             direct_images = std::move(owned);
         } else if (res_type != TASK_RESPONSE_TYPE_NONE && ctx_server.mctx != nullptr) {
             // This is the case used by OAI compatible chat path with MTMD. TODO It can be moved to the path below.
+#ifdef BEL_GLIMMER
             if (ctx_server.mmproj_dynamic && ctx_server.glimmer) ctx_server.glimmer->mmproj_phase_begin(GLIMMER_MMPROJ_PREPROCESSING, 0, 0, 0, 0);
+#endif
             inputs.push_back(process_mtmd_prompt(ctx_server.mctx, prompt.get<std::string>(), files, ctx_server.init_opt));
+#ifdef BEL_GLIMMER
             if (ctx_server.mmproj_dynamic && ctx_server.glimmer) ctx_server.glimmer->mmproj_phase_end();
+#endif
         } else {
             // Everything else, including multimodal completions.
+#ifdef BEL_GLIMMER
             if (ctx_server.mmproj_dynamic && ctx_server.glimmer) ctx_server.glimmer->mmproj_phase_begin(GLIMMER_MMPROJ_PREPROCESSING, 0, 0, 0, 0);
+#endif
             inputs = tokenize_input_prompts(ctx_server.vocab, ctx_server.mctx, prompt, true, true, ctx_server.init_opt);
+#ifdef BEL_GLIMMER
             if (ctx_server.mmproj_dynamic && ctx_server.glimmer) ctx_server.glimmer->mmproj_phase_end();
+#endif
         }
 
         // tasks.reserve(inputs.size()); // TODO: this is inaccurate due to child tasks

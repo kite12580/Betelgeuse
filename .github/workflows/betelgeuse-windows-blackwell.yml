@@ -125,10 +125,13 @@ jobs:
         run: |
           cmake --build build --config Release --parallel 4 `
             --target bel-server bel-cli bel-monitor test-arg-parser
+          $BuildExit = $LASTEXITCODE
           Write-Output "=== sccache stats ==="
           sccache --show-stats
           Write-Output "=== ccache stats ==="
           ccache --show-stats
+          # pwsh steps only fail on the last command exit code, so propagate the build failure
+          if ($BuildExit -ne 0) { exit $BuildExit }
 
       - name: Windows smoke checks (stub nvcuda)
         shell: pwsh
