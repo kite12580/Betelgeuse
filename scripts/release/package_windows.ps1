@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$OutputDir,
     [Parameter(Mandatory = $true)][string]$Version,
     [Parameter(Mandatory = $true)][string]$Commit,
-    [Parameter(Mandatory = $true)][ValidateSet("cuda12", "cuda13")][string]$Backend
+    [Parameter(Mandatory = $true)][ValidateSet("cuda12", "cuda13", "cuda13-sm120")][string]$Backend
 )
 
 $ErrorActionPreference = "Stop"
